@@ -49,3 +49,22 @@ jobs:
         with:
           name: test-reports
           path: reports/
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: test
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build the CPU image
+        run: docker build -t people-flow-vision .
+
+      - name: Run it on the made-up sample clip and check the count
+        run: |
+          docker run --rm people-flow-vision > count.json
+          cat count.json
+          python3 -c "import json; c = json.load(open('count.json'))['counts']; assert c == {'in': 1, 'out': 0, 'net': 1}, c"
+
+      - name: The container does not run as root
+        run: test "$(docker run --rm --entrypoint id people-flow-vision -u)" != "0"

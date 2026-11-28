@@ -1,0 +1,13 @@
+.git
+data
+weights
+results
+runs
+notebooks
+tests
+docs
+reports
+**/__pycache__
+*.pt
+*.onnx
+*.mp4
