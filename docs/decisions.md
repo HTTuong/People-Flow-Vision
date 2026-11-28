@@ -1,0 +1,81 @@
+# Decisions
+
+One entry per important choice: the context, the options, what was decided, what it costs, and how I would revisit it with real site data. Entries are added when the decision is made, and changed (with a date) when it changes.
+
+---
+
+## D-01 Dataset: MOT17
+
+- **Context:** the project needs labelled people in video, to train a detector and to check line counting. It must be free for non-commercial use and downloadable by script.
+- **Options:** MOT17 (7 labelled videos, street level, track ids); COCO person subset (many single images, no tracks); CrowdHuman (crowds, no tracks, larger); MOT20 (very dense crowds, 4 labelled videos).
+- **Decision:** MOT17, with a COCO person subset as fallback. Licence CC BY-NC-SA 3.0.
+- **Trade-off:** few scenes (7), all street level, none from above. A model fine-tuned on it learns those 7 scenes, not "people seen from above". The track ids are what makes the line-crossing ground truth possible (D-09), and that outweighs the small number of scenes.
+- **With real site data:** the site videos replace MOT17 as the main data; MOT17 or CrowdHuman stays as extra training data for variety.
+
+## D-02 Split by sequence, not by frame
+
+- **Context:** frames next to each other in a video are nearly the same picture. If frame 100 of a video is in training and frame 101 is in the test, the test asks the model about a picture it has almost seen. The score goes up, and it says nothing about a new place.
+- **Options:** random frames into train/val/test; whole sequences into each split.
+- **Decision:** whole sequences. test = MOT17-04 and MOT17-09; val = MOT17-02; train = MOT17-05, 10, 11, 13. The config refuses a sequence in two splits (`src/config.py`), and `src/data/checks.py` checks the files themselves.
+- **Why these:** the test sequences have a static camera, which line counting needs, and together they cover few to many people per frame. MOT17-04 is filmed from an elevated position, the closest MOT17 has to a camera looking down.
+- **Trade-off:** 4 training videos (3141 frames) is little; the test is 2 scenes, so numbers have wide uncertainty. Per-sequence numbers are reported, not only the total.
+- **With real site data:** split by site and by day, not only by video. A new site is the real test.
+
+## D-03 Which MOT17 boxes are people: classes 1, 2, 7, visibility at least 0.25
+
+- **Context:** MOT17 labels pedestrians (1), people on vehicles (2), static people (7), and also cars, occluders, reflections. Each box has a visibility from 0 to 1.
+- **Options:** pedestrians only, with the "consider" flag (the MOT benchmark's own rule); all three person classes; any visibility or a threshold.
+- **Decision:** classes 1, 2 and 7 are all "person"; boxes below 25 % visibility are dropped; the flag is not used.
+- **Why:** a people counter must count a person standing still (class 7) and a cyclist (class 2). Static people all have flag 0, so the flag would drop them. A box that is 10 % visible is mostly the person in front: training on it teaches the model to put boxes on other people's backs. 25 % is a round value that keeps clearly partial people and drops the hidden ones; it is the same rule for training and testing.
+- **Trade-off:** the model is not asked to find people who are mostly hidden, so it will miss some of them, and the counting ground truth (people per frame) excludes them too. A different threshold gives different numbers; the conversion summary records how many boxes each rule dropped.
+- **With real site data:** define the rule in the labelling guide instead (docs/labelling_guide.md), and measure how often two labellers agree on partly hidden people.
+
+## D-04 Model: YOLO26n
+
+- **Context:** the model must run on an edge computer, on CPU or a small accelerator, in real time.
+- **Options:** YOLO26n (newest, smallest, 2.4M parameters); YOLO11n (previous generation); larger s or m models.
+- **Decision:** YOLO26n. Baseline = the COCO-pretrained weights as they are.
+- **Trade-off:** the smallest model is the least accurate. On an edge device, speed and power are fixed constraints and accuracy is what is left to improve, so the experiment starts there.
+- **With real site data:** measure on the actual device (D-11 is CPU only), and try the s model if n misses too many people at the device's frame rate.
+
+## D-05 Training length and freezing: 30 epochs, nothing frozen
+
+- **Context:** a short fine-tune on a free GPU, from COCO weights.
+- **Options:** freeze the backbone (only the head learns); freeze nothing; 10, 30 or 100 epochs.
+- **Decision:** 30 epochs, nothing frozen, early stop after 10 epochs without improvement on the validation sequence.
+- **Why:** the model is small and the new data differs from COCO in viewpoint, scale and crowd density, so the early layers may need to change too. 30 epochs is enough to see the curves level off on 3141 frames, and short enough for one Colab session.
+- **Trade-off:** fine-tuning everything on 4 videos can over-fit them; the validation sequence (another scene) is what shows it.
+- **With real site data:** compare frozen and not frozen on the site validation set; with little site data, freezing often wins.
+
+## D-06 Augmentations: Ultralytics defaults, no vertical flip
+
+- **Decision:** mosaic, horizontal flip, colour (HSV), scale and translation at their defaults; mosaic off for the last 10 epochs; no vertical flip, no rotation.
+- **Why:** street-level people are never upside down, so a vertical flip teaches nothing true about MOT17. For a camera looking straight down, rotation and vertical flips become valid (a person seen from above has no "up"), so this is the first setting to change for top-down data.
+
+## D-07 Two confidence thresholds: 0.001 for mAP, 0.25 for counting
+
+- **Context:** mAP summarises precision and recall over every threshold; a count needs one yes-or-no per box.
+- **Decision:** validation keeps boxes down to 0.001 (as the Ultralytics validator expects); counting uses 0.25, the common default.
+- **Trade-off:** 0.25 is not tuned. A higher threshold counts fewer false people and misses more real ones.
+- **With real site data:** choose the counting threshold on the site validation set, by the count error it gives, not by mAP.
+
+## D-08 Tracker: ByteTrack with the Ultralytics defaults
+
+- **Context:** line counting needs the same id for the same person from frame to frame.
+- **Options:** ByteTrack (motion and box overlap only); BoT-SORT (adds appearance features, a re-identification model).
+- **Decision:** ByteTrack, defaults written out in `config/bytetrack.yaml`. Boxes down to 0.1 reach the tracker.
+- **Why:** ByteTrack uses no appearance features: it never computes anything that describes what a person looks like, which suits a system that must not identify people, and it is cheaper on an edge device. Its trick is a second matching round for low-confidence boxes (0.1 to 0.25), which keeps tracks alive when a person is partly hidden.
+- **Trade-off:** without appearance, two people crossing paths can swap ids, and a person hidden for longer than `track_buffer` (30 frames) comes back with a new id.
+- **With real site data:** tune `track_buffer` and `match_thresh` on site clips by the line-count error.
+
+## D-09 Line counting with a hysteresis band
+
+- **Context:** a box jitters by a few pixels from frame to frame, and people stop in doorways. A line test that only looks at which side of the line a point is on counts every jitter.
+- **Decision:** a band of 3 % of the shorter image side on each side of the line. A side change is counted only from clearly one side to clearly the other side; inside the band nothing is decided. The crossing must happen within the segment, not on its extension. Tested in `tests/unit/test_line.py`, including a test that shows the same jitter counted 3 times without the band.
+- **Trade-off:** a person who appears inside the band and leaves is not counted (there is no "before"); a band that is too wide misses short crossings near the line's ends.
+- **With real site data:** set the band from the jitter measured on site clips, and the line from the floor plan.
+
+## D-10 The point of a box that is compared with the line
+
+- **Decision:** the centre of the box for a camera looking down (`anchor: center`); the bottom middle (the feet) for a street-level camera (`anchor: bottom`), where the centre is at waist height and moves with perspective.
+- **With real site data:** for a camera at an angle, the feet are where the person really is on the floor plan.
