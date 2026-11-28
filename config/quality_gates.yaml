@@ -1,0 +1,10 @@
+# The quality gate: the fine-tuned model must not get worse than this on the held-out MOT17
+# test sequences. Read by src/quality_gate.py; run by .github/workflows/quality_gate.yml.
+# Thresholds come from a real run plus a small margin (docs/decisions.md D-11). They stay null
+# until that run exists: a null threshold fails the gate, it never passes it by default.
+run: results/finetuned_yolo26n          # the evaluation run whose metrics.json is checked
+min_map50: null                          # from the real run, minus a margin
+max_count_mae: null                      # from the real run, plus a margin
+# Where CI gets the fine-tuned weights (a GitHub release asset; weights are not in git).
+weights_url: null
+source: null                             # which results file the numbers above came from

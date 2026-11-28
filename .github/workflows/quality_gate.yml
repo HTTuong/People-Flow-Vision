@@ -1,0 +1,70 @@
+# Nightly and on demand: evaluate the fine-tuned model on the held-out MOT17 sequences and fail
+# if it is worse than config/quality_gates.yaml. Not on every push: it downloads 5.5 GB.
+name: Quality gate
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 2 * * *"   # 02:17 UTC every night
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install (CPU-only PyTorch, then the pinned project)
+        run: |
+          pip install --index-url https://download.pytorch.org/whl/cpu torch==2.15.0 torchvision==0.29.2
+          pip install -e .
+
+      - name: Read the gate config
+        id: gate
+        run: |
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          import yaml
+          g = yaml.safe_load(open("config/quality_gates.yaml"))
+          print(f"weights_url={g.get('weights_url') or ''}")
+          print(f"run={g['run']}")
+          PY
+
+      - name: Stop when the gate is not configured yet
+        if: steps.gate.outputs.weights_url == ''
+        run: |
+          echo "config/quality_gates.yaml has no weights_url yet: nothing to check"
+          exit 1
+
+      - name: Cache MOT17
+        uses: actions/cache@v6
+        with:
+          path: data/raw
+          key: mot17-frcnn-train-v1
+
+      - name: Get MOT17 and the fine-tuned weights
+        run: |
+          test -d data/raw/MOT17/train || python -m src.data.download
+          python -m src.data.convert --config config/data_mot17.yaml > /dev/null
+          python -m src.data.checks --data data/mot17_yolo --config config/data_mot17.yaml
+          mkdir -p weights && curl -sSL -o weights/finetuned.pt "${{ steps.gate.outputs.weights_url }}"
+
+      - name: Evaluate on the held-out sequences
+        run: python -m src.evaluate --weights weights/finetuned.pt --name "$(basename ${{ steps.gate.outputs.run }})"
+
+      - name: Gate
+        run: python -m src.quality_gate --config config/quality_gates.yaml
+
+      - name: Keep the evaluation
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: quality-gate-results
+          path: results/

@@ -79,3 +79,11 @@ One entry per important choice: the context, the options, what was decided, what
 
 - **Decision:** the centre of the box for a camera looking down (`anchor: center`); the bottom middle (the feet) for a street-level camera (`anchor: bottom`), where the centre is at waist height and moves with perspective.
 - **With real site data:** for a camera at an angle, the feet are where the person really is on the floor plan.
+
+## D-11 Quality gate thresholds: a real run plus a small margin
+
+- **Context:** a nightly job should fail when the model gets worse, for example after a library update or a change in preprocessing.
+- **Options:** fixed "good enough" targets (mAP50 0.8); the numbers of the current model with a margin; a statistical test against the last run.
+- **Decision:** the numbers of the real fine-tuned run, with a margin for run-to-run noise, written in `config/quality_gates.yaml` together with the file they came from. A threshold that is not set fails the gate; it never passes by default.
+- **Trade-off:** the gate guards against regression, not against a model that was weak from the start. Too small a margin makes a flaky gate; too large a margin lets real regressions through.
+- **With real site data:** one gate per site and per density group, because an average over all frames can stay flat while crowded frames get worse.
