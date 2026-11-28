@@ -114,3 +114,9 @@ def test_an_override_without_key_and_value_is_refused(item: str) -> None:
 
     with pytest.raises(ConfigError, match="key=value"):
         parse_overrides([item])
+
+
+def test_every_test_sequence_has_a_valid_line() -> None:
+    data = load_data_config(ROOT / "config/data_mot17.yaml")
+    for sequence in data.splits["test"]:
+        load_line_config(ROOT / "config" / "lines" / f"{sequence}.yaml")

@@ -1,0 +1,12 @@
+# Line for MOT17-09 (static camera, pedestrian street; people walk mostly left and right).
+# A vertical line in the middle of the street: walking from top to bottom along it, the
+# right-hand side is the left of the image, so "in" = walking right to left.
+# Checked against a frame once MOT17 is on disk (docs/journal/05-counting.md).
+line:
+  start: [0.5, 0.35]
+  end: [0.5, 0.95]
+in_side: right
+hysteresis:
+  band: 0.03
+anchor: bottom        # street-level camera: the feet are where the person is
+forget_after_frames: 300

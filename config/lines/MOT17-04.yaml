@@ -1,0 +1,11 @@
+# Line for MOT17-04 (static elevated camera, pedestrian street at night).
+# A horizontal line across the middle; "in" = walking down the image (towards the camera).
+# Checked against a frame once MOT17 is on disk (docs/journal/05-counting.md).
+line:
+  start: [0.05, 0.55]
+  end: [0.95, 0.55]
+in_side: right
+hysteresis:
+  band: 0.03
+anchor: bottom
+forget_after_frames: 300
