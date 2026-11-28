@@ -1,0 +1,51 @@
+# Fast checks on every push and pull request: lint, unit, data, privacy and model smoke tests.
+# The MOT17 evaluation is not here: it needs 5.5 GB of data (see quality_gate.yml).
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install (CPU-only PyTorch, then the pinned project)
+        run: |
+          pip install --index-url https://download.pytorch.org/whl/cpu torch==2.15.0 torchvision==0.29.2
+          pip install -e ".[dev]"
+
+      - name: Lint
+        run: |
+          ruff check .
+          ruff format --check .
+
+      - name: Cache model weights
+        uses: actions/cache@v6
+        with:
+          path: weights
+          key: weights-yolo26n-v8.4.0
+
+      - name: Fast tests (unit, data, privacy, model smoke)
+        run: pytest -m "not slow and not realdata" --junitxml=reports/fast.xml
+
+      - name: Slower model tests (counting a clip, evaluation end to end)
+        run: pytest -m "slow and not realdata" --junitxml=reports/slow.xml
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-reports
+          path: reports/
