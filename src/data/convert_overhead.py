@@ -182,7 +182,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--out", type=Path, default=Path("data/overhead_yolo"))
-    parser.add_argument("--test", nargs="+", required=True)
+    parser.add_argument("--test", nargs="+", default=[])
     parser.add_argument("--val", nargs="*", default=[])
     parser.add_argument("--train", nargs="*", default=None,
                         help="default: every video not in test or val")  # fmt: skip
@@ -194,6 +194,8 @@ def main() -> None:
     if args.list:
         print("\n".join(sorted(videos)))
         return
+    if not args.test:
+        parser.error("--test needs at least one video (see --list)")
     train = args.train if args.train is not None else [
         v for v in sorted(videos) if v not in args.test and v not in args.val
     ]  # fmt: skip

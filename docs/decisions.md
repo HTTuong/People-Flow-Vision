@@ -95,3 +95,11 @@ One entry per important choice: the context, the options, what was decided, what
 - **Decision:** the BU overhead fisheye data, split by video. Its boxes are turned (`[cx, cy, w, h, angle]`), YOLO's are upright, so each becomes the smallest upright box around it (`src/data/convert_overhead.py`, tested on every corner).
 - **Trade-off:** near the edge of a fisheye image people lie at up to 45 degrees and the upright box holds a lot of floor: the label is looser than the person, so mAP50-95 understates the model and mAP50 is the fairer number here. The model is trained and tested on the same loose boxes, so the comparison between models stays fair. The data is non-commercial: used for this portfolio evaluation only, never committed.
 - **With real site data:** a rotated-box model (YOLO OBB) or a model trained on the site's own lens would avoid the loose boxes; whether that is worth it depends on whether counting, not box tightness, gets better.
+
+## D-13 "Fine-tuned + own data": train further on MOT17 and the overhead training videos together
+
+- **Context:** the third model in the results table adds data from the target view. Training on the overhead videos alone would likely make the model forget the street-level view.
+- **Options:** fine-tune on the overhead videos only; train again from COCO on both; continue from the MOT17 model on both.
+- **Decision:** continue from the MOT17 model on MOT17 train plus the overhead training videos, 15 epochs, with vertical flips on (from above, "up" in the image means nothing). The model is evaluated on both test sets, so forgetting would show as a lower MOT17 number.
+- **Trade-off:** vertical flips also turn some MOT17 street images upside down, which never happens on a street camera; the overhead frames are taken every 5th frame, so neighbouring frames that are almost the same do not dominate the training set.
+- **With real site data:** the same recipe with the site's own clips, and a test set from days and rooms the training data never saw.
