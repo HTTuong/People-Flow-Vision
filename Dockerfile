@@ -26,8 +26,10 @@ RUN pip install . && useradd --create-home --uid 10001 app && mkdir -p weights s
 
 USER app
 # Weights and the sample clip are fetched and made at build time, so the container needs no network.
-RUN cd weights && python -c "from ultralytics import YOLO; YOLO('yolo26n.pt')" \
- && python -m src.sample_clip sample/walk.mp4
+# The cd runs in a subshell: without the brackets the clip was written to weights/sample/.
+RUN (cd weights && python -c "from ultralytics import YOLO; YOLO('yolo26n.pt')") \
+ && python -m src.sample_clip /app/sample/walk.mp4 \
+ && test -s /app/sample/walk.mp4 && test -s /app/weights/yolo26n.pt
 
 ENTRYPOINT ["python", "-m", "src.count_video"]
 CMD ["--video", "sample/walk.mp4", "--line", "config/line.yaml"]
