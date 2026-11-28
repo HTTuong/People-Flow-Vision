@@ -1,0 +1,12 @@
+# How a model is evaluated. Read by src/evaluate.py. Reasons: docs/decisions.md (D-07).
+imgsz: 640
+device: cpu
+batch: 8
+# mAP is computed over all confidence levels, so validation keeps almost every box.
+val_conf: 0.001
+iou: 0.7               # NMS IoU threshold, the Ultralytics default
+# Counting needs one decision per box: a box counts as a person at or above this confidence.
+count_conf: 0.25
+classes: [0]           # COCO class 0 is person; the fine-tuned model has only that class
+per_sequence: true     # also report each test sequence alone
+seed: 0
