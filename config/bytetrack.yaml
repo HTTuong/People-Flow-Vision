@@ -1,0 +1,9 @@
+# ByteTrack settings for src/count_video.py. The values are the Ultralytics 8.4.220 defaults,
+# written out so a run records them. Reasons and what each one trades: docs/decisions.md (D-08).
+tracker_type: bytetrack
+track_high_thresh: 0.25   # boxes at or above this are matched to tracks first
+track_low_thresh: 0.1     # boxes between 0.1 and 0.25 get a second chance to continue a track
+new_track_thresh: 0.25    # an unmatched box needs this much to start a new track (a new id)
+track_buffer: 30          # frames a lost track is kept, so it can be found again with its id
+match_thresh: 0.8         # how far apart a box and a track's predicted box may be and still match
+fuse_score: true          # use the detection score together with the overlap when matching
