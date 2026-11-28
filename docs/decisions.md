@@ -103,3 +103,11 @@ One entry per important choice: the context, the options, what was decided, what
 - **Decision:** continue from the MOT17 model on MOT17 train plus the overhead training videos, 15 epochs, with vertical flips on (from above, "up" in the image means nothing). The model is evaluated on both test sets, so forgetting would show as a lower MOT17 number.
 - **Trade-off:** vertical flips also turn some MOT17 street images upside down, which never happens on a street camera; the overhead frames are taken every 5th frame, so neighbouring frames that are almost the same do not dominate the training set.
 - **With real site data:** the same recipe with the site's own clips, and a test set from days and rooms the training data never saw.
+
+## D-14 Experiment 2 after an overfitted first fine-tune
+
+- **Context:** run 1 (D-05: all layers trained, `optimizer: auto`, which chose AdamW at 0.002) overfitted the 4 training scenes and ended below the COCO baseline on the MOT17 test sequences (mAP50 0.519 against 0.683), and lost the overhead view (journal 04).
+- **Options:** more data (MOT20, CrowdHuman: more time, other licences); stronger augmentation; a gentler fine-tune; keep the COCO model.
+- **Decision:** a gentler fine-tune first, because it is one run: backbone frozen (layers 0-9), learning rate 0.0002 (10x smaller, same optimizer), 15 epochs, patience 5. The baseline is also evaluated on the validation sequence, so the training curves have a reference.
+- **Trade-off:** two changes at once (freezing and learning rate) cannot be told apart; acceptable for a deadline, said in the journal. If v2 is still below the baseline, the honest result is that 4 street scenes are too little data to beat COCO on people, and the baseline stays the model.
+- **With real site data:** the same check first: does the site-tuned model beat the pretrained one on held-out days and rooms, not only on training-like frames.

@@ -71,6 +71,10 @@ Mosaic is switched off for the last 10 epochs (`close_mosaic`), so the model fin
 - train losses should go down; validation losses should go down and then level off. Validation going up while training goes down is overfitting;
 - `metrics/mAP50(B)` on validation should rise and level off. The best epoch is saved as `best.pt`.
 
+**Catastrophic forgetting.** Fine-tuning moves the weights towards the new data; what the old weights knew and the new data does not show can be lost. Here: after fine-tuning on four street scenes, overhead mAP50 fell from 0.283 to 0.017 (journal 04). Freezing layers, a small learning rate, or mixing old-type data into training reduce it.
+
+**Why count error and mAP can disagree.** mAP ranks every box by confidence and asks whether it lands on a person; the per-frame count only asks how many boxes are above one threshold. A model can find more people with less exact boxes (count better, mAP worse), or rank well but put the threshold in the wrong place (mAP fine, count off).
+
 ## 4. Data
 
 **Ground truth** is the answer the model is measured against: the labelled boxes. It is only as good as the labelling. A missed person in the labels makes a correct detection look like a false alarm.
