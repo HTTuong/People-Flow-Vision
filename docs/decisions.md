@@ -87,3 +87,11 @@ One entry per important choice: the context, the options, what was decided, what
 - **Decision:** the numbers of the real fine-tuned run, with a margin for run-to-run noise, written in `config/quality_gates.yaml` together with the file they came from. A threshold that is not set fails the gate; it never passes by default.
 - **Trade-off:** the gate guards against regression, not against a model that was weak from the start. Too small a margin makes a flaky gate; too large a margin lets real regressions through.
 - **With real site data:** one gate per site and per density group, because an average over all frames can stay flat while crowded frames get worse.
+
+## D-12 Top-down test data: a public overhead fisheye dataset, rotated boxes made upright
+
+- **Context:** the brief asks for a test on a camera looking down. Recording and labelling my own clips in a few days gives a small set from one room; public overhead data with person boxes and track ids exists (Boston University VIP lab: CEPDOF, WEPDTOF).
+- **Options:** record my own clips; CEPDOF or WEPDTOF (labelled, fisheye, non-commercial); LOAF (licence unclear); unlabelled overhead videos (nothing to measure against); a Roboflow dataset (unclear where the images come from).
+- **Decision:** the BU overhead fisheye data, split by video. Its boxes are turned (`[cx, cy, w, h, angle]`), YOLO's are upright, so each becomes the smallest upright box around it (`src/data/convert_overhead.py`, tested on every corner).
+- **Trade-off:** near the edge of a fisheye image people lie at up to 45 degrees and the upright box holds a lot of floor: the label is looser than the person, so mAP50-95 understates the model and mAP50 is the fairer number here. The model is trained and tested on the same loose boxes, so the comparison between models stays fair. The data is non-commercial: used for this portfolio evaluation only, never committed.
+- **With real site data:** a rotated-box model (YOLO OBB) or a model trained on the site's own lens would avoid the loose boxes; whether that is worth it depends on whether counting, not box tightness, gets better.

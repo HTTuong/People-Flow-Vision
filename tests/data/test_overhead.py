@@ -1,0 +1,140 @@
+"""Overhead fisheye data (CEPDOF / WEPDTOF format) to YOLO: rotated boxes and the split by video."""
+
+from __future__ import annotations
+
+import json
+import math
+from pathlib import Path
+
+import pytest
+
+from src.data.checks import check_dataset
+from src.data.convert_overhead import (
+    RotatedBox,
+    combined_yaml,
+    convert,
+    find_videos,
+    to_yolo_line,
+    upright_envelope,
+)
+
+# ---- rotated box to upright box ------------------------------------------------------------
+
+
+def test_an_upright_box_stays_the_same() -> None:
+    assert upright_envelope(RotatedBox(100, 200, 40, 80, 0)) == pytest.approx((80, 160, 120, 240))
+
+
+@pytest.mark.parametrize("angle", [90, -90])
+def test_a_box_turned_a_quarter_swaps_width_and_height(angle: float) -> None:
+    assert upright_envelope(RotatedBox(100, 200, 40, 80, angle)) == pytest.approx(
+        (60, 180, 140, 220)
+    )
+
+
+def test_a_box_at_45_degrees_grows_on_both_sides() -> None:
+    x1, y1, x2, y2 = upright_envelope(RotatedBox(0, 0, 40, 80, 45))
+    side = (40 + 80) / math.sqrt(2)
+    assert (x2 - x1, y2 - y1) == pytest.approx((side, side))
+
+
+@pytest.mark.parametrize("angle", [10, 30, 60, 89])
+def test_the_envelope_holds_every_corner_of_the_turned_box(angle: float) -> None:
+    box = RotatedBox(300, 300, 30, 90, angle)
+    x1, y1, x2, y2 = upright_envelope(box)
+    t = math.radians(angle)
+    for dx, dy in ((-15, -45), (15, -45), (15, 45), (-15, 45)):
+        # clockwise in image coordinates (y down)
+        px = box.cx + dx * math.cos(t) - dy * math.sin(t)
+        py = box.cy + dx * math.sin(t) + dy * math.cos(t)
+        assert x1 - 1e-6 <= px <= x2 + 1e-6
+        assert y1 - 1e-6 <= py <= y2 + 1e-6
+
+
+def test_the_envelope_is_clipped_and_normalised() -> None:
+    line = to_yolo_line((-10, -10, 30, 50), 100, 100)
+    assert line == "0 0.150000 0.250000 0.300000 0.500000"
+
+
+def test_an_envelope_outside_the_image_is_dropped() -> None:
+    assert to_yolo_line((120, 10, 150, 40), 100, 100) is None
+
+
+# ---- a fake dataset in the real layout -----------------------------------------------------
+
+
+VIDEOS = {"Lunch1": 6, "Lunch2": 4, "High_activity": 4}
+
+
+def fake_overhead(root: Path) -> Path:
+    from PIL import Image
+
+    (root / "annotations").mkdir(parents=True)
+    for video, frames in VIDEOS.items():
+        (root / video).mkdir()
+        images, annotations = [], []
+        for n in range(frames):
+            name = f"{video}_{n + 1:06d}.jpg"
+            Image.new("RGB", (200, 200)).save(root / video / name)
+            images.append({"id": n, "file_name": name, "width": 200, "height": 200})
+            annotations.append({"id": n * 2, "image_id": n, "bbox": [100, 100, 20, 60, 30],
+                                "person_id": 1, "category_id": 1})  # fmt: skip
+            annotations.append({"id": n * 2 + 1, "image_id": n, "bbox": [500, 100, 20, 60, 0],
+                                "person_id": 2, "category_id": 1})  # outside the image  # fmt: skip
+        (root / "annotations" / f"{video}.json").write_text(json.dumps({
+            "images": images, "annotations": annotations,
+            "categories": [{"id": 1, "name": "person"}],
+        }))  # fmt: skip
+    return root
+
+
+SPLITS = {"train": ["Lunch1"], "val": ["Lunch2"], "test": ["High_activity"]}
+
+
+def test_videos_are_found_by_their_annotation_files(tmp_path: Path) -> None:
+    assert sorted(find_videos(fake_overhead(tmp_path / "CEPDOF"))) == sorted(VIDEOS)
+
+
+def test_a_converted_fake_dataset_passes_the_dataset_checks(tmp_path: Path) -> None:
+    root = fake_overhead(tmp_path / "CEPDOF")
+    summary = convert(root, tmp_path / "out", SPLITS)
+    assert check_dataset(tmp_path / "out") == []
+    assert summary["videos"]["Lunch1"] == {
+        "split": "train", "boxes": 12, "images": 6, "kept_boxes": 6, "dropped_too_small": 6,
+    }  # fmt: skip
+
+
+def test_stride_keeps_every_nth_frame(tmp_path: Path) -> None:
+    root = fake_overhead(tmp_path / "CEPDOF")
+    convert(root, tmp_path / "out", SPLITS, stride=2)
+    names = sorted(p.name for p in (tmp_path / "out" / "images" / "train").iterdir())
+    assert names == ["Lunch1_000000.jpg", "Lunch1_000002.jpg", "Lunch1_000004.jpg"]
+
+
+def test_the_video_name_is_the_sequence_even_with_an_underscore(tmp_path: Path) -> None:
+    root = fake_overhead(tmp_path / "CEPDOF")
+    convert(root, tmp_path / "out", SPLITS)
+    # check_dataset groups by sequence: High_activity must be one sequence, not "High".
+    assert check_dataset(tmp_path / "out") == []
+    assert all(
+        p.name.startswith("High_activity_") for p in (tmp_path / "out/images/test").iterdir()
+    )
+
+
+@pytest.mark.parametrize(
+    ("splits", "message"),
+    [
+        ({"train": ["Lunch1"], "val": ["Nope"], "test": ["Lunch2"]}, "unknown videos"),
+        ({"train": ["Lunch1"], "val": ["Lunch1"], "test": ["Lunch2"]}, "more than one split"),
+    ],
+)
+def test_wrong_splits_are_refused(tmp_path: Path, splits: dict, message: str) -> None:
+    root = fake_overhead(tmp_path / "CEPDOF")
+    with pytest.raises(SystemExit, match=message):
+        convert(root, tmp_path / "out", splits)
+
+
+def test_the_combined_yaml_lists_both_datasets(tmp_path: Path) -> None:
+    text = combined_yaml(tmp_path / "mot", tmp_path / "over", tmp_path / "c.yaml").read_text()
+    assert text.count("images/train") == 2
+    assert text.count("images/val") == 2
