@@ -24,8 +24,10 @@ def git_commit() -> str:
     try:
         out = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True,
                              text=True, timeout=5, check=False)  # fmt: skip
-        dirty = subprocess.run(["git", "status", "--porcelain"], capture_output=True, text=True,
-                               timeout=5, check=False).stdout.strip()  # fmt: skip
+        # Modified tracked files only: a run's own new results/ folders are not a code change.
+        dirty = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no"],
+                               capture_output=True, text=True, timeout=5,
+                               check=False).stdout.strip()  # fmt: skip
         return (
             out.stdout.strip() + ("-dirty" if dirty else "") if out.returncode == 0 else "unknown"
         )
