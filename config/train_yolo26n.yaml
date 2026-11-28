@@ -1,0 +1,32 @@
+# Fine-tuning YOLO26n on the MOT17 training sequences. Read by src/train.py.
+# Every value is written out, also the ones equal to the Ultralytics default, so the run
+# records exactly what it did. Reasons: docs/decisions.md (D-04 model, D-05 epochs and freezing,
+# D-06 augmentations).
+model: yolo26n.pt            # COCO-pretrained; the baseline is these weights as they are
+data: data/mot17_yolo/dataset.yaml
+epochs: 30
+patience: 10                 # stop early when validation mAP has not improved for 10 epochs
+imgsz: 640
+batch: 16
+seed: 0
+deterministic: true
+freeze: null                 # no frozen layers: the model is small and the target domain differs
+optimizer: auto
+cos_lr: false
+close_mosaic: 10             # the last 10 epochs see whole images, as at test time
+# Augmentations (Ultralytics defaults)
+mosaic: 1.0
+fliplr: 0.5
+flipud: 0.0                  # people are not upside down, not even seen from above at street level
+hsv_h: 0.015
+hsv_s: 0.7
+hsv_v: 0.4
+scale: 0.5
+translate: 0.1
+degrees: 0.0
+single_cls: true
+workers: 2
+project: results/train
+name: yolo26n_mot17
+exist_ok: true
+plots: true

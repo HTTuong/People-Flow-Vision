@@ -90,3 +90,27 @@ def test_the_line_is_scaled_to_the_video_size() -> None:
     assert line.start == pytest.approx((192, 540))
     assert line.end == pytest.approx((1728, 540))
     assert line.band_px == pytest.approx(0.03 * 1080)
+
+
+@pytest.mark.parametrize(
+    ("items", "expected"),
+    [
+        (["epochs=1"], {"epochs": 1}),
+        (["device=cpu", "plots=false"], {"device": "cpu", "plots": False}),
+        (["fraction=0.05"], {"fraction": 0.05}),
+        (["name=a=b"], {"name": "a=b"}),
+        ([], {}),
+    ],
+)
+def test_command_line_overrides_are_read_as_yaml(items: list[str], expected: dict) -> None:
+    from src.config import parse_overrides
+
+    assert parse_overrides(items) == expected
+
+
+@pytest.mark.parametrize("item", ["epochs", "=1", ""])
+def test_an_override_without_key_and_value_is_refused(item: str) -> None:
+    from src.config import parse_overrides
+
+    with pytest.raises(ConfigError, match="key=value"):
+        parse_overrides([item])

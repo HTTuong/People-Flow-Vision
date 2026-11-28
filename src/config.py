@@ -73,5 +73,16 @@ class DataConfig:
                 seen[sequence] = split
 
 
+def parse_overrides(items: list[str]) -> dict[str, Any]:
+    """`key=value` pairs from the command line; values are read as YAML, so 1 is an int."""
+    overrides: dict[str, Any] = {}
+    for item in items:
+        key, sep, value = item.partition("=")
+        if not sep or not key:
+            raise ConfigError(f"expected key=value, got {item!r}")
+        overrides[key] = yaml.safe_load(value)
+    return overrides
+
+
 def load_data_config(path: str | Path) -> DataConfig:
     return DataConfig.from_dict(load_yaml(path))

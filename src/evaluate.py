@@ -28,7 +28,7 @@ from pathlib import Path
 
 import yaml
 
-from src.config import load_yaml
+from src.config import load_yaml, parse_overrides
 from src.data.checks import IMAGE_EXTS, sequence_of
 from src.runinfo import environment, sha256
 
@@ -156,11 +156,13 @@ def main() -> None:
     parser.add_argument("--config", type=Path, default=Path("config/eval.yaml"))
     parser.add_argument("--name", required=True, help="folder name under results/")
     parser.add_argument("--out", type=Path, default=Path("results"))
+    parser.add_argument("--set", nargs="*", default=[], help="override config values: key=value")
     args = parser.parse_args()
     out_dir = args.out / args.name
     if out_dir.exists():
         shutil.rmtree(out_dir)  # a result folder holds one run only
-    metrics = evaluate(args.weights, args.data, args.split, load_yaml(args.config), out_dir)
+    config = load_yaml(args.config) | parse_overrides(args.set)
+    metrics = evaluate(args.weights, args.data, args.split, config, out_dir)
     print(json.dumps({"detection": metrics["detection"]["all"],
                       "counting": metrics["counting"]["all"]}, indent=2))  # fmt: skip
 
