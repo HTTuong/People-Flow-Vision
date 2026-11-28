@@ -138,3 +138,58 @@ def test_the_combined_yaml_lists_both_datasets(tmp_path: Path) -> None:
     text = combined_yaml(tmp_path / "mot", tmp_path / "over", tmp_path / "c.yaml").read_text()
     assert text.count("images/train") == 2
     assert text.count("images/val") == 2
+
+
+# ---- ground-truth crossings from person_id -------------------------------------------------
+
+
+def walking_video(root: Path, steps: list[int]) -> Path:
+    """One person walking down through the middle line (y = 100 of 200), one y per frame."""
+    from PIL import Image
+
+    (root / "annotations").mkdir(parents=True)
+    (root / "Walk").mkdir()
+    images, annotations = [], []
+    for n, y in enumerate(steps):
+        name = f"{n:04d}.jpg"
+        Image.new("RGB", (200, 200)).save(root / "Walk" / name)
+        images.append({"id": 10 + n, "file_name": name, "width": 200, "height": 200})
+        annotations.append({"id": n, "image_id": 10 + n, "bbox": [100, y, 10, 30, 45],
+                            "person_id": 7, "category_id": 1})  # fmt: skip
+    (root / "annotations" / "Walk.json").write_text(json.dumps({
+        "images": images, "annotations": annotations, "categories": []}))  # fmt: skip
+    return root
+
+
+def line_config():
+    from src.counting.config import load_line_config
+
+    return load_line_config(Path("config/lines/overhead.yaml"))
+
+
+def test_a_person_walking_down_through_the_line_is_one_crossing(tmp_path: Path) -> None:
+    from src.counting.overhead_crossings import frames_of, gt_crossings
+
+    root = walking_video(tmp_path / "CEPDOF", [40, 60, 80, 100, 120, 140, 160])
+    result = gt_crossings(frames_of(root, "Walk"), line_config())
+    assert result["frames"] == 7
+    assert result["counts"]["in"] + result["counts"]["out"] == 1
+    assert result["crossings"][0]["track_id"] == 7
+
+
+def test_walking_down_and_back_up_is_one_in_and_one_out(tmp_path: Path) -> None:
+    from src.counting.overhead_crossings import frames_of, gt_crossings
+
+    root = walking_video(tmp_path / "CEPDOF", [40, 80, 120, 160, 120, 80, 40])
+    counts = gt_crossings(frames_of(root, "Walk"), line_config())["counts"]
+    assert (counts["in"], counts["out"]) == (1, 1)
+
+
+def test_stride_and_linked_frames_keep_the_same_numbering(tmp_path: Path) -> None:
+    from src.counting.overhead_crossings import frames_of, link_frames
+
+    root = walking_video(tmp_path / "CEPDOF", [40, 60, 80, 100, 120, 140, 160])
+    frames = frames_of(root, "Walk", stride=3)
+    folder = link_frames(frames, tmp_path / "work" / "Walk")
+    assert [p.name for p in sorted(folder.iterdir())] == ["000000.jpg", "000001.jpg", "000002.jpg"]
+    assert (folder / "000001.jpg").resolve() == (root / "Walk" / "0003.jpg").resolve()

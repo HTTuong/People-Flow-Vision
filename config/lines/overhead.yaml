@@ -1,0 +1,12 @@
+# Line for the overhead fisheye test videos (src/counting/overhead_crossings.py).
+# A line through the middle of the room, across the whole image. The fisheye image is a circle
+# in a square: the line's ends fall outside the circle, where nobody can be, which is harmless.
+# To be checked against a frame of each test video before the numbers are used.
+line:
+  start: [0.0, 0.5]
+  end: [1.0, 0.5]
+in_side: right
+hysteresis:
+  band: 0.03
+anchor: center        # camera looking down (D-10)
+forget_after_frames: 300
