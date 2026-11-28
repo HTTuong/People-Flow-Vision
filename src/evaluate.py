@@ -68,7 +68,9 @@ def count_errors(rows: list[dict[str, object]]) -> dict[str, float]:
 def _dataset_for(images: list[Path], folder: Path) -> Path:
     """A dataset yaml whose splits are one list of images, so any subset can be validated."""
     listing = folder / "images.txt"
-    listing.write_text("".join(f"{p.resolve()}\n" for p in images), encoding="utf-8")
+    # absolute(), not resolve(): images are symlinks, and resolve() would follow them to the raw
+    # folder, where the images/ -> labels/ rule finds no labels (and mAP silently becomes 0).
+    listing.write_text("".join(f"{p.absolute()}\n" for p in images), encoding="utf-8")
     spec = {"train": str(listing), "val": str(listing), "test": str(listing),
             "names": {0: "person"}}  # fmt: skip
     path = folder / "dataset.yaml"

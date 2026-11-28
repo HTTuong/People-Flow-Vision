@@ -140,3 +140,36 @@ def test_evaluate_runs_end_to_end_on_the_fake_dataset(tmp_path: Path, weights: P
         "per_frame.csv",
         "eval_config.yaml",
     }
+
+
+@pytest.mark.slow
+def test_evaluate_finds_labels_of_symlinked_images(tmp_path: Path, weights: Path) -> None:
+    """The converters link images; mAP must come from the labels next to the link, not 0.
+
+    Regression: the image list once held resolved paths, which point into the raw folder where
+    there are no labels; the validator then found none and reported mAP 0 without failing.
+    """
+    import os
+    import shutil
+
+    from ultralytics import YOLO
+
+    from src.config import load_yaml
+    from src.evaluate import detection_metrics
+
+    raw = tmp_path / "raw"
+    raw.mkdir()
+    shutil.copy(ultralytics_asset("bus.jpg"), raw / "bus.jpg")
+    (tmp_path / "ds/images/test").mkdir(parents=True)
+    (tmp_path / "ds/labels/test").mkdir(parents=True)
+    os.symlink(raw / "bus.jpg", tmp_path / "ds/images/test/bus.jpg")
+    model = YOLO(str(weights))
+    result = model.predict(str(raw / "bus.jpg"), classes=[0], verbose=False)[0]
+    (tmp_path / "ds/labels/test/bus.txt").write_text(
+        "".join(
+            f"0 {x:.6f} {y:.6f} {w:.6f} {h:.6f}\n" for x, y, w, h in result.boxes.xywhn.tolist()
+        )
+    )
+    metrics = detection_metrics(model, [tmp_path / "ds/images/test/bus.jpg"],
+                                load_yaml(ROOT / "config" / "eval.yaml"))  # fmt: skip
+    assert metrics["map50"] > 0.9
