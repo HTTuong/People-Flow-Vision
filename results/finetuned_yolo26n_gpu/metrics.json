@@ -1,0 +1,81 @@
+{
+  "weights": "results/train/yolo26n_mot17/weights/best.pt",
+  "weights_sha256": "f2141e03e6cd47290aca2bcca43330c732f295ce443030f53c6c52b8b951b86d",
+  "data": "data/mot17_yolo/dataset.yaml",
+  "split": "test",
+  "sequences": [
+    "MOT17-04",
+    "MOT17-09"
+  ],
+  "detection": {
+    "all": {
+      "map50": 0.5189954143168353,
+      "map50_95": 0.28476482593677205,
+      "precision": 0.7253538499443354,
+      "recall": 0.4256232598669529,
+      "images": 1575
+    },
+    "MOT17-04": {
+      "map50": 0.48751563622805094,
+      "map50_95": 0.25773047731947346,
+      "precision": 0.6983593189210374,
+      "recall": 0.40073092949090994,
+      "images": 1050
+    },
+    "MOT17-09": {
+      "map50": 0.8338872839669579,
+      "map50_95": 0.5551799833734734,
+      "precision": 0.8843732949087547,
+      "recall": 0.7570017387331603,
+      "images": 525
+    }
+  },
+  "counting": {
+    "all": {
+      "frames": 1575,
+      "mae": 17.326984126984126,
+      "mean_error": -16.933333333333334,
+      "max_abs_error": 35,
+      "mean_gt": 29.873650793650793
+    },
+    "MOT17-04": {
+      "frames": 1050,
+      "mae": 25.394285714285715,
+      "mean_error": -25.394285714285715,
+      "max_abs_error": 35,
+      "mean_gt": 40.913333333333334
+    },
+    "MOT17-09": {
+      "frames": 525,
+      "mae": 1.1923809523809523,
+      "mean_error": -0.011428571428571429,
+      "max_abs_error": 6,
+      "mean_gt": 7.7942857142857145
+    }
+  },
+  "config": {
+    "imgsz": 640,
+    "device": 0,
+    "batch": 8,
+    "val_conf": 0.001,
+    "iou": 0.7,
+    "count_conf": 0.25,
+    "classes": [
+      0
+    ],
+    "per_sequence": true,
+    "seed": 0
+  },
+  "environment": {
+    "when_utc": "2026-11-28T21:06:56Z",
+    "python": "3.13.16",
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "cpu": "Intel(R) Xeon(R) CPU @ 2.00GHz",
+    "cpu_count": 2,
+    "gpu": "Tesla T4",
+    "ultralytics": "8.4.220",
+    "torch": "2.14.1+cu130",
+    "git_commit": "b9c5a9a-dirty",
+    "onnxruntime": "1.32.0"
+  }
+}

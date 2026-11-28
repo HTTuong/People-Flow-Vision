@@ -1,0 +1,85 @@
+{
+  "weights": "results/train/yolo26n_mot17_overhead/weights/best.pt",
+  "weights_sha256": "8e0501ccae2e2561714918aaf61afe0530b2e769aee9a8e987b5b16b539388a5",
+  "line": "config/lines/overhead.yaml",
+  "stride": 1,
+  "imgsz": 640,
+  "videos": {
+    "call_center": {
+      "frames": 610,
+      "ground_truth": {
+        "in": 0,
+        "out": 0,
+        "net": 0
+      },
+      "model": {
+        "in": 0,
+        "out": 0,
+        "net": 0
+      },
+      "in_error": 0,
+      "out_error": 0,
+      "abs_total_error": 0
+    },
+    "exhibition_setup": {
+      "frames": 1800,
+      "ground_truth": {
+        "in": 7,
+        "out": 5,
+        "net": 2
+      },
+      "model": {
+        "in": 0,
+        "out": 1,
+        "net": -1
+      },
+      "in_error": -7,
+      "out_error": -4,
+      "abs_total_error": 11
+    },
+    "kindergarten": {
+      "frames": 549,
+      "ground_truth": {
+        "in": 0,
+        "out": 1,
+        "net": -1
+      },
+      "model": {
+        "in": 0,
+        "out": 1,
+        "net": -1
+      },
+      "in_error": 0,
+      "out_error": 0,
+      "abs_total_error": 0
+    },
+    "repair_store": {
+      "frames": 947,
+      "ground_truth": {
+        "in": 0,
+        "out": 0,
+        "net": 0
+      },
+      "model": {
+        "in": 0,
+        "out": 0,
+        "net": 0
+      },
+      "in_error": 0,
+      "out_error": 0,
+      "abs_total_error": 0
+    }
+  },
+  "environment": {
+    "when_utc": "2026-11-28T21:43:56Z",
+    "python": "3.13.16",
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "cpu": "Intel(R) Xeon(R) CPU @ 2.00GHz",
+    "cpu_count": 2,
+    "gpu": "Tesla T4",
+    "ultralytics": "8.4.220",
+    "torch": "2.14.1+cu130",
+    "git_commit": "b9c5a9a-dirty",
+    "onnxruntime": "1.32.0"
+  }
+}

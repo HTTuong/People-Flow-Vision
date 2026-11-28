@@ -1,0 +1,81 @@
+{
+  "weights": "results/train/yolo26n_mot17_overhead/weights/best.pt",
+  "weights_sha256": "8e0501ccae2e2561714918aaf61afe0530b2e769aee9a8e987b5b16b539388a5",
+  "data": "data/mot17_yolo/dataset.yaml",
+  "split": "test",
+  "sequences": [
+    "MOT17-04",
+    "MOT17-09"
+  ],
+  "detection": {
+    "all": {
+      "map50": 0.438146963693457,
+      "map50_95": 0.21948234338882694,
+      "precision": 0.6248736343380655,
+      "recall": 0.3885570976174789,
+      "images": 1575
+    },
+    "MOT17-04": {
+      "map50": 0.3973211398996684,
+      "map50_95": 0.18306700724701536,
+      "precision": 0.5887687491911116,
+      "recall": 0.35894690286086733,
+      "images": 1050
+    },
+    "MOT17-09": {
+      "map50": 0.8059992801739064,
+      "map50_95": 0.5354507064273246,
+      "precision": 0.8706567730357343,
+      "recall": 0.7160312805474096,
+      "images": 525
+    }
+  },
+  "counting": {
+    "all": {
+      "frames": 1575,
+      "mae": 16.386031746031748,
+      "mean_error": -16.267936507936508,
+      "max_abs_error": 37,
+      "mean_gt": 29.873650793650793
+    },
+    "MOT17-04": {
+      "frames": 1050,
+      "mae": 23.80666666666667,
+      "mean_error": -23.80666666666667,
+      "max_abs_error": 37,
+      "mean_gt": 40.913333333333334
+    },
+    "MOT17-09": {
+      "frames": 525,
+      "mae": 1.5447619047619048,
+      "mean_error": -1.1904761904761905,
+      "max_abs_error": 5,
+      "mean_gt": 7.7942857142857145
+    }
+  },
+  "config": {
+    "imgsz": 640,
+    "device": 0,
+    "batch": 8,
+    "val_conf": 0.001,
+    "iou": 0.7,
+    "count_conf": 0.25,
+    "classes": [
+      0
+    ],
+    "per_sequence": true,
+    "seed": 0
+  },
+  "environment": {
+    "when_utc": "2026-11-28T21:39:18Z",
+    "python": "3.13.16",
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "cpu": "Intel(R) Xeon(R) CPU @ 2.00GHz",
+    "cpu_count": 2,
+    "gpu": "Tesla T4",
+    "ultralytics": "8.4.220",
+    "torch": "2.14.1+cu130",
+    "git_commit": "b9c5a9a-dirty",
+    "onnxruntime": "1.32.0"
+  }
+}

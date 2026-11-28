@@ -1,0 +1,111 @@
+{
+  "weights": "results/train/yolo26n_mot17/weights/best.pt",
+  "weights_sha256": "f2141e03e6cd47290aca2bcca43330c732f295ce443030f53c6c52b8b951b86d",
+  "data": "data/overhead_yolo/dataset.yaml",
+  "split": "test",
+  "sequences": [
+    "call_center",
+    "exhibition_setup",
+    "kindergarten",
+    "repair_store"
+  ],
+  "detection": {
+    "all": {
+      "map50": 0.01656688821580071,
+      "map50_95": 0.008492130808300014,
+      "precision": 0.039460617780797576,
+      "recall": 0.08122646584185046,
+      "images": 782
+    },
+    "call_center": {
+      "map50": 0.0025772129451751146,
+      "map50_95": 0.0004952615407481336,
+      "precision": 0.06507462686567164,
+      "recall": 0.032002348796241926,
+      "images": 122
+    },
+    "exhibition_setup": {
+      "map50": 0.01034223019266477,
+      "map50_95": 0.004467454219189701,
+      "precision": 0.009822090437361009,
+      "recall": 0.048601558917927556,
+      "images": 360
+    },
+    "kindergarten": {
+      "map50": 0.015574698789836696,
+      "map50_95": 0.005412998523718002,
+      "precision": 0.05362776025236593,
+      "recall": 0.07684580612757408,
+      "images": 110
+    },
+    "repair_store": {
+      "map50": 0.13010120575521433,
+      "map50_95": 0.07631445593586633,
+      "precision": 0.9879666508195243,
+      "recall": 0.10541642399534071,
+      "images": 190
+    }
+  },
+  "counting": {
+    "all": {
+      "frames": 782,
+      "mae": 10.497442455242966,
+      "mean_error": -10.497442455242966,
+      "max_abs_error": 28,
+      "mean_gt": 11.88618925831202
+    },
+    "call_center": {
+      "frames": 122,
+      "mae": 26.778688524590162,
+      "mean_error": -26.778688524590162,
+      "max_abs_error": 28,
+      "mean_gt": 27.918032786885245
+    },
+    "exhibition_setup": {
+      "frames": 360,
+      "mae": 4.969444444444444,
+      "mean_error": -4.969444444444444,
+      "max_abs_error": 8,
+      "mean_gt": 6.058333333333334
+    },
+    "kindergarten": {
+      "frames": 110,
+      "mae": 16.345454545454544,
+      "mean_error": -16.345454545454544,
+      "max_abs_error": 18,
+      "mean_gt": 18.1
+    },
+    "repair_store": {
+      "frames": 190,
+      "mae": 7.131578947368421,
+      "mean_error": -7.131578947368421,
+      "max_abs_error": 9,
+      "mean_gt": 9.036842105263158
+    }
+  },
+  "config": {
+    "imgsz": 640,
+    "device": 0,
+    "batch": 8,
+    "val_conf": 0.001,
+    "iou": 0.7,
+    "count_conf": 0.25,
+    "classes": [
+      0
+    ],
+    "per_sequence": true,
+    "seed": 0
+  },
+  "environment": {
+    "when_utc": "2026-11-28T21:11:31Z",
+    "python": "3.13.16",
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "cpu": "Intel(R) Xeon(R) CPU @ 2.00GHz",
+    "cpu_count": 2,
+    "gpu": "Tesla T4",
+    "ultralytics": "8.4.220",
+    "torch": "2.14.1+cu130",
+    "git_commit": "b9c5a9a-dirty",
+    "onnxruntime": "1.32.0"
+  }
+}

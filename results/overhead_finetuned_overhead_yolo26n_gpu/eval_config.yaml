@@ -1,0 +1,10 @@
+batch: 8
+classes:
+- 0
+count_conf: 0.25
+device: 0
+imgsz: 640
+iou: 0.7
+per_sequence: true
+seed: 0
+val_conf: 0.001

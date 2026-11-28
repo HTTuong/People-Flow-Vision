@@ -1,0 +1,52 @@
+{
+  "weights": "results/train/yolo26n_mot17/weights/best.pt",
+  "weights_sha256": "f2141e03e6cd47290aca2bcca43330c732f295ce443030f53c6c52b8b951b86d",
+  "tracker": "config/bytetrack.yaml",
+  "imgsz": 640,
+  "sequences": {
+    "MOT17-04": {
+      "frames": 1050,
+      "ground_truth": {
+        "in": 8,
+        "out": 7,
+        "net": 1
+      },
+      "model": {
+        "in": 7,
+        "out": 5,
+        "net": 2
+      },
+      "in_error": -1,
+      "out_error": -2,
+      "abs_total_error": 3
+    },
+    "MOT17-09": {
+      "frames": 525,
+      "ground_truth": {
+        "in": 1,
+        "out": 10,
+        "net": -9
+      },
+      "model": {
+        "in": 1,
+        "out": 8,
+        "net": -7
+      },
+      "in_error": 0,
+      "out_error": -2,
+      "abs_total_error": 2
+    }
+  },
+  "environment": {
+    "when_utc": "2026-11-28T21:07:36Z",
+    "python": "3.13.16",
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "cpu": "Intel(R) Xeon(R) CPU @ 2.00GHz",
+    "cpu_count": 2,
+    "gpu": "Tesla T4",
+    "ultralytics": "8.4.220",
+    "torch": "2.14.1+cu130",
+    "git_commit": "b9c5a9a-dirty",
+    "onnxruntime": "1.32.0"
+  }
+}

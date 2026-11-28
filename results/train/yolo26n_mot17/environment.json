@@ -1,0 +1,12 @@
+{
+  "when_utc": "2026-11-28T20:32:29Z",
+  "python": "3.13.16",
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "cpu": "Intel(R) Xeon(R) CPU @ 2.00GHz",
+  "cpu_count": 2,
+  "gpu": "Tesla T4",
+  "ultralytics": "8.4.220",
+  "torch": "2.14.1+cu130",
+  "git_commit": "b9c5a9a-dirty",
+  "onnxruntime": "1.32.0"
+}

@@ -22,3 +22,7 @@ __pycache__/
 .ipynb_checkpoints/
 # Test reports are CI artifacts, not source
 reports/
+# Ultralytics training mosaics and validation previews are frames of real people from the
+# datasets: never committed. The curves and plots next to them are.
+results/train/**/train_batch*.jpg
+results/train/**/val_batch*.jpg
