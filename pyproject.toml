@@ -1,3 +1,7 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "people-flow-vision"
 version = "0.1.0"
@@ -16,6 +20,13 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest==9.2.0", "ruff==0.17.6"]
+
+# The code lives in the package `src` (run as `python -m src.count_video`). Without this,
+# setuptools takes src/ as a "src layout" folder and installs data, counting and analysis as
+# top-level packages, which breaks every `from src...` import outside the repo folder.
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["src", "src.*"]
 
 [tool.ruff]
 line-length = 100
