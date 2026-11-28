@@ -61,9 +61,14 @@ def to_yolo_line(corners: tuple[float, float, float, float], width: int, height:
             f"{w / width:.6f} {h / height:.6f}")  # fmt: skip
 
 
+def mac_metadata(path: Path) -> bool:
+    """Files a Mac adds to a zip: `__MACOSX/` folders and `._name` copies. Not data."""
+    return "__MACOSX" in path.parts or any(part.startswith("._") for part in path.parts)
+
+
 def find_videos(root: Path) -> dict[str, Path]:
     """Video name -> its annotation file, for every annotations/*.json under root."""
-    files = sorted(root.rglob("annotations/*.json"))
+    files = sorted(p for p in root.rglob("annotations/*.json") if not mac_metadata(p))
     if not files:
         raise SystemExit(f"no annotations/*.json under {root}")
     return {path.stem: path for path in files}
@@ -73,7 +78,7 @@ def image_folder(root: Path, annotation: Path, video: str) -> Path:
     for candidate in (annotation.parent.parent / video, root / video):
         if candidate.is_dir():
             return candidate
-    matches = [p for p in root.rglob(video) if p.is_dir()]
+    matches = [p for p in root.rglob(video) if p.is_dir() and not mac_metadata(p)]
     if not matches:
         raise SystemExit(f"no image folder for video {video} under {root}")
     return matches[0]

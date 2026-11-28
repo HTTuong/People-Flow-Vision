@@ -203,3 +203,14 @@ def test_image_size_comes_from_the_image_when_the_annotation_has_none(tmp_path: 
     Image.new("RGB", (320, 240)).save(tmp_path / "a.jpg")
     assert image_size({"file_name": "a.jpg"}, tmp_path / "a.jpg") == (320, 240)
     assert image_size({"width": 10, "height": 20}, tmp_path / "a.jpg") == (10, 20)
+
+
+def test_files_a_mac_adds_to_a_zip_are_not_videos(tmp_path: Path) -> None:
+    root = fake_overhead(tmp_path / "WEPDTOF")
+    (root / "annotations" / "._Lunch1.json").write_bytes(b"\x00\x05\x16\x07 not json")
+    (tmp_path / "__MACOSX" / "WEPDTOF" / "annotations").mkdir(parents=True)
+    (tmp_path / "__MACOSX" / "WEPDTOF" / "annotations" / "._Lunch2.json").write_bytes(b"\x00")
+    (tmp_path / "__MACOSX" / "WEPDTOF" / "Lunch1").mkdir()
+    assert sorted(find_videos(tmp_path)) == sorted(VIDEOS)
+    convert(tmp_path, tmp_path / "out", SPLITS)
+    assert check_dataset(tmp_path / "out") == []
