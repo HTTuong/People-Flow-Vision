@@ -173,3 +173,29 @@ def test_evaluate_finds_labels_of_symlinked_images(tmp_path: Path, weights: Path
     metrics = detection_metrics(model, [tmp_path / "ds/images/test/bus.jpg"],
                                 load_yaml(ROOT / "config" / "eval.yaml"))  # fmt: skip
     assert metrics["map50"] > 0.9
+
+
+@pytest.mark.slow
+def test_training_writes_best_pt_where_the_config_says(
+    tmp_path: Path, weights: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Regression: a relative `project` went to Ultralytics' runs/detect/<project> instead.
+
+    On the first Colab run the MOT17 model trained for 30 epochs, then every later step looked
+    for results/train/yolo26n_mot17/weights/best.pt and found nothing.
+    """
+    from src.config import load_yaml
+    from src.data.convert_overhead import convert
+    from src.train import train
+    from tests.data.test_overhead import SPLITS, fake_overhead
+
+    monkeypatch.chdir(tmp_path)
+    convert(fake_overhead(tmp_path / "raw"), tmp_path / "yolo", SPLITS)
+    config = load_yaml(ROOT / "config" / "train_yolo26n.yaml") | {
+        "model": str(weights), "data": str(tmp_path / "yolo" / "dataset.yaml"), "epochs": 1,
+        "imgsz": 64, "batch": 2, "workers": 0, "plots": False, "device": "cpu",
+        "project": "results/train", "name": "tiny",
+    }  # fmt: skip
+    run_dir = train(config)
+    assert run_dir == tmp_path / "results" / "train" / "tiny"
+    assert (run_dir / "weights" / "best.pt").exists()

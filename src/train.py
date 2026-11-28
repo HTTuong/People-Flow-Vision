@@ -25,11 +25,17 @@ def train(config: dict) -> Path:
 
     settings = dict(config)
     model_path = settings.pop("model")
+    # Absolute: Ultralytics puts a relative project under its own runs folder
+    # (runs/detect/<project>), so best.pt would not be where the config says (journal 03).
+    settings["project"] = str(Path(settings["project"]).resolve())
     run_dir = Path(settings["project"]) / settings["name"]
     run_dir.mkdir(parents=True, exist_ok=True)
     (run_dir / "train_config.yaml").write_text(yaml.safe_dump(config), encoding="utf-8")
     (run_dir / "environment.json").write_text(json.dumps(environment(), indent=2), encoding="utf-8")
     YOLO(model_path).train(**settings)
+    best = run_dir / "weights" / "best.pt"
+    if not best.exists():
+        raise SystemExit(f"training finished but {best} does not exist")
     return run_dir
 
 
