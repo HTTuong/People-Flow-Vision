@@ -88,6 +88,16 @@ def read_video(annotation: Path) -> tuple[list[dict], dict[int, list[dict]]]:
     return images, by_image
 
 
+def image_size(image: dict, path: Path) -> tuple[int, int]:
+    """Width and height from the annotation file, or from the image when the file has none."""
+    if image.get("width") and image.get("height"):
+        return int(image["width"]), int(image["height"])
+    from PIL import Image
+
+    with Image.open(path) as opened:
+        return opened.size
+
+
 def _place(source: Path, target: Path, link: bool) -> None:
     if target.exists() or target.is_symlink():
         target.unlink()
@@ -123,6 +133,7 @@ def convert(root: Path, out: Path, splits: dict[str, list[str]], stride: int = 1
                 if not source.exists():
                     stats["missing_images"] += 1
                     continue
+                width, height = image_size(image, source)
                 lines = []
                 for ann in by_image.get(image["id"], []):
                     stats["boxes"] += 1
@@ -130,7 +141,7 @@ def convert(root: Path, out: Path, splits: dict[str, list[str]], stride: int = 1
                     if box is None:
                         stats["dropped_not_rotated"] += 1
                         continue
-                    line = to_yolo_line(upright_envelope(box), image["width"], image["height"])
+                    line = to_yolo_line(upright_envelope(box), width, height)
                     if line is None:
                         stats["dropped_too_small"] += 1
                         continue

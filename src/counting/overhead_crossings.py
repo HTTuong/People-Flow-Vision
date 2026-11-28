@@ -27,6 +27,7 @@ from src.data.convert_overhead import (
     RotatedBox,
     find_videos,
     image_folder,
+    image_size,
     read_video,
     upright_envelope,
 )
@@ -47,7 +48,7 @@ def frames_of(root: Path, video: str, stride: int = 1) -> list[tuple[Path, dict,
 def gt_crossings(frames: list[tuple[Path, dict, list[dict]]], line_config: LineConfig) -> dict:
     if not frames:
         raise SystemExit("no frames")
-    width, height = frames[0][1]["width"], frames[0][1]["height"]
+    width, height = image_size(frames[0][1], frames[0][0])
     counter = LineCounter(line_config.to_line(width, height),
                           forget_after=line_config.forget_after_frames)  # fmt: skip
     for index, (_, _, labelled) in enumerate(frames):

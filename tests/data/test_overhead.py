@@ -193,3 +193,13 @@ def test_stride_and_linked_frames_keep_the_same_numbering(tmp_path: Path) -> Non
     folder = link_frames(frames, tmp_path / "work" / "Walk")
     assert [p.name for p in sorted(folder.iterdir())] == ["000000.jpg", "000001.jpg", "000002.jpg"]
     assert (folder / "000001.jpg").resolve() == (root / "Walk" / "0003.jpg").resolve()
+
+
+def test_image_size_comes_from_the_image_when_the_annotation_has_none(tmp_path: Path) -> None:
+    from PIL import Image
+
+    from src.data.convert_overhead import image_size
+
+    Image.new("RGB", (320, 240)).save(tmp_path / "a.jpg")
+    assert image_size({"file_name": "a.jpg"}, tmp_path / "a.jpg") == (320, 240)
+    assert image_size({"width": 10, "height": 20}, tmp_path / "a.jpg") == (10, 20)
