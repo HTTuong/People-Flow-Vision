@@ -1,0 +1,12 @@
+# A virtual line for counting people who cross it. Read by src/count_video.py.
+# Coordinates are fractions of the image: (0, 0) is the top left, (1, 1) the bottom right.
+# Walk from start to end: crossing to your right-hand side is "in" (in_side: right).
+# Decision and reasons: docs/decisions.md (D-09 hysteresis, D-10 anchor point).
+line:
+  start: [0.05, 0.5]
+  end: [0.95, 0.5]
+in_side: right
+hysteresis:
+  band: 0.03          # half-width of the band, fraction of the shorter image side (1080 px -> 32 px)
+anchor: center        # center for a camera looking down; bottom (feet) for a street-level camera
+forget_after_frames: 300

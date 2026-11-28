@@ -1,0 +1,34 @@
+[project]
+name = "people-flow-vision"
+version = "0.1.0"
+description = "Privacy-first people detection, tracking and line counting, with the data, evaluation and test pipelines around it"
+readme = "README.md"
+license = "AGPL-3.0-only"
+requires-python = ">=3.10"
+# Pinned to the versions the results were produced with (docs/PLAN.md).
+dependencies = [
+  "ultralytics==8.4.220",
+  "onnxruntime==1.32.0",
+  "onnx==1.23.2",
+  "lap==0.5.14",
+  "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest==9.2.0", "ruff==0.17.6"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "PT"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+  "model: needs model weights (downloaded on first use)",
+  "slow: takes more than a few seconds; not run in the fast CI job",
+  "realdata: needs the converted MOT17 data on disk; skipped when it is missing",
+]
+addopts = "-ra"

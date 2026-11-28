@@ -1,0 +1,15 @@
+# How MOT17 becomes a YOLO dataset. Read by src/data/convert.py.
+# Decisions and reasons: docs/decisions.md (D-02 split, D-03 visibility rule).
+raw_dir: data/raw/MOT17/train          # the 7 training sequences, FRCNN copy (images are the same in all 3 copies)
+out_dir: data/mot17_yolo
+detector_copy: FRCNN                   # MOT17 ships each sequence 3 times with different public detections; only images and gt.txt are used
+# MOT17 gt.txt class ids: 1 pedestrian, 2 person on vehicle, 7 static person.
+# All three are people for a people counter, so all three become class 0 "person".
+person_classes: [1, 2, 7]
+min_visibility: 0.25                   # boxes less than 25% visible are dropped (D-03)
+min_box_px: 2                          # a box under 2 px wide or high after clipping is dropped
+splits:
+  train: [MOT17-05, MOT17-10, MOT17-11, MOT17-13]
+  val: [MOT17-02]
+  test: [MOT17-04, MOT17-09]
+link_images: true                      # symlink images instead of copying (Colab, Linux); false copies them

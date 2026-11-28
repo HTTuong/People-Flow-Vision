@@ -1,0 +1,24 @@
+# Data and weights never go into git (docs/PLAN.md). Download scripts fetch them.
+# "/data/" with a leading slash: only the top-level folder. Without it, src/data and tests/data
+# (code) were ignored too, and missed in the first commits (docs/journal/01-environment.md).
+/data/
+*.pt
+*.onnx
+*.engine
+runs/
+# Raw video of people is never committed, anywhere in the tree.
+*.mp4
+*.mov
+*.avi
+*.mkv
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+# Notebooks' checkpoints
+.ipynb_checkpoints/
+# Test reports are CI artifacts, not source
+reports/
