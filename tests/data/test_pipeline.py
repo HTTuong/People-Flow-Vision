@@ -38,7 +38,9 @@ def test_the_rule_keeps_people_only_and_drops_hidden_or_outside_boxes(converted:
     assert len(label) == 2  # pedestrian and static person; the hidden one and the car are gone
     frame2 = (converted / "labels" / "test" / "MOT17-04_000002.txt").read_text().splitlines()
     assert len(frame2) == 1  # clipped box kept, box outside the image dropped
-    assert float(frame2[0].split()[1]) - float(frame2[0].split()[3]) / 2 == pytest.approx(0, abs=1e-6)
+    assert float(frame2[0].split()[1]) - float(frame2[0].split()[3]) / 2 == pytest.approx(
+        0, abs=1e-6
+    )
 
 
 def test_a_frame_without_people_still_gets_an_empty_label_file(converted: Path) -> None:
@@ -60,7 +62,8 @@ def test_the_summary_records_why_boxes_were_dropped(converted: Path) -> None:
 
 def test_the_dataset_yaml_names_one_class(converted: Path) -> None:
     text = (converted / "dataset.yaml").read_text()
-    assert "0: person" in text and "test: images/test" in text
+    assert "0: person" in text
+    assert "test: images/test" in text
 
 
 def test_converting_twice_gives_the_same_labels(fake_config: DataConfig) -> None:
@@ -76,7 +79,9 @@ def test_converting_twice_gives_the_same_labels(fake_config: DataConfig) -> None
 def test_an_image_in_two_splits_is_caught(converted: Path) -> None:
     source = converted / "images" / "test" / "MOT17-04_000001.jpg"
     shutil.copy(source, converted / "images" / "train" / source.name)
-    shutil.copy(converted / "labels" / "test" / "MOT17-04_000001.txt", converted / "labels" / "train")
+    shutil.copy(
+        converted / "labels" / "test" / "MOT17-04_000001.txt", converted / "labels" / "train"
+    )
     problems = check_dataset(converted)
     assert any("in both 'train' and 'test'" in p for p in problems)
 

@@ -38,14 +38,19 @@ def test_every_must_be_positive(tmp_path: Path) -> None:
 
 @pytest.mark.parametrize(
     ("exported", "original"),
-    [("3f2a9c1e-clip1_000120", "clip1_000120"), ("clip1_000120", "clip1_000120"),
-     ("notahex-clip1_000120", "notahex-clip1_000120")],  # fmt: skip
+    [
+        ("3f2a9c1e-clip1_000120", "clip1_000120"),
+        ("clip1_000120", "clip1_000120"),
+        ("notahex-clip1_000120", "notahex-clip1_000120"),
+    ],  # fmt: skip
 )
 def test_the_label_studio_prefix_is_removed(exported: str, original: str) -> None:
     assert original_name(exported) == original
 
 
-def fake_export(tmp_path: Path, clips: dict[str, int], classes: str = "person") -> tuple[Path, Path]:
+def fake_export(
+    tmp_path: Path, clips: dict[str, int], classes: str = "person"
+) -> tuple[Path, Path]:
     frames, export = tmp_path / "frames", tmp_path / "export"
     (export / "labels").mkdir(parents=True)
     (export / "classes.txt").write_text(classes + "\n")

@@ -78,7 +78,9 @@ def import_labels(
             if p.stem not in labels and original_name(p.stem) not in labels
         ]  # fmt: skip
         if unlabelled:
-            raise SystemExit(f"{clip}: {len(unlabelled)} frames have no label, e.g. {unlabelled[0]}")
+            raise SystemExit(
+                f"{clip}: {len(unlabelled)} frames have no label, e.g. {unlabelled[0]}"
+            )
     (out / "dataset.yaml").write_text(
         f"path: {out.resolve()}\ntrain: images/train\nval: images/val\ntest: images/test\n"
         "names:\n  0: person\n",

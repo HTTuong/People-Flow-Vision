@@ -206,17 +206,25 @@ def write_dataset_yaml(config: DataConfig) -> Path:
 
 
 def convert(config: DataConfig) -> dict[str, object]:
-    summary: dict[str, object] = {"rule": {
-        "person_classes": list(config.person_classes),
-        "min_visibility": config.min_visibility,
-        "min_box_px": config.min_box_px,
-    }, "sequences": {}}
+    summary: dict[str, object] = {
+        "rule": {
+            "person_classes": list(config.person_classes),
+            "min_visibility": config.min_visibility,
+            "min_box_px": config.min_box_px,
+        },
+        "sequences": {},
+    }
     for split, sequences in config.splits.items():
         for name in sequences:
             info = read_seqinfo(find_sequence(config.raw_dir, name, config.detector_copy))
             stats = convert_sequence(info, split, config)
-            summary["sequences"][name] = {"split": split, "width": info.width,  # type: ignore[index]
-                                          "height": info.height, "fps": info.frame_rate, **stats}
+            summary["sequences"][name] = {
+                "split": split,
+                "width": info.width,  # type: ignore[index]
+                "height": info.height,
+                "fps": info.frame_rate,
+                **stats,
+            }
     write_dataset_yaml(config)
     (config.out_dir / "conversion_summary.json").write_text(
         json.dumps(summary, indent=2), encoding="utf-8"
