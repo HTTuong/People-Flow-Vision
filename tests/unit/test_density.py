@@ -42,3 +42,13 @@ def test_bin_labels(low: int, high: int | None, label: str) -> None:
 def test_the_chart_is_written(tmp_path: Path) -> None:
     path = chart(by_density(rows((1, 1), (20, 12))), "test", tmp_path / "density.png")
     assert path.stat().st_size > 1000
+
+
+def test_the_comparison_chart_is_written(tmp_path: Path) -> None:
+    from src.analysis.density import by_density, compare_chart
+
+    rows = [{"gt": "3", "pred": "2"}, {"gt": "20", "pred": "9"}]
+    report = by_density(rows)
+    path = compare_chart([("A", [("m1", report), ("m2", report)]), ("B", [("m1", report)])],
+                         tmp_path / "c.png")  # fmt: skip
+    assert path.stat().st_size > 1000

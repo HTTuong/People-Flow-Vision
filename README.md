@@ -27,6 +27,10 @@ What this shows ([journal 04](docs/journal/04-first-fine-tune.md)):
 - **Every model undercounts the crowded MOT17-04** (24 to 28 of 41 people per frame missed): far people are a few pixels tall at imgsz 640.
 - **The overhead line counts are too few to judge** (13 labelled crossings, 12 in one video); a site's real doorway line would be crossed far more often.
 
+![Count error by crowd density, three models, two test sets](docs/images/density_compare.png)
+
+By crowd density ([error analysis](docs/error_analysis.md)): the count error is almost all in frames with 16 or more people, and always too few.
+
 Data and splits: MOT17 train MOT17-05, 10, 11, 13; validation MOT17-02; test MOT17-04 and 09 ([D-02](docs/decisions.md#d-02-split-by-sequence-not-by-frame)). WEPDTOF: split by video, 4 test, 1 validation, the rest train; rotated boxes become upright ones ([D-12](docs/decisions.md)), so mAP50-95 is low for every model there. Training: [notebook](notebooks/train.ipynb), configs in `config/`, curves in `results/train/*/results.png`.
 
 ### Speed (CPU, batch 1)
