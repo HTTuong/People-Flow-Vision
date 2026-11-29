@@ -4,6 +4,10 @@
 
 Privacy-first people detection, tracking and line counting with a small YOLO model, and the data, evaluation and test pipelines around it. A COCO-pretrained YOLO26n is evaluated and fine-tuned on MOT17 with a split by video, then tested on overhead fisheye video, where street-level training data stops working: the honest result so far is that the first fine-tune overfitted, and that overhead training data is what improves counting from above. Output is counts and anonymous track ids only; any saved demo video has people pixelated.
 
+<img src="docs/images/demo.gif" width="320" alt="A pixelated person walks down across a yellow line; the counter changes from in 0 to in 1">
+
+*The counter on the sample clip that CI and the Docker image run: one person (cut from the Ultralytics sample image `bus.jpg` and moved across a plain background), pixelated before the frame is saved, crosses the line once. Made with `python -m src.count_video --video walk.mp4 --line config/line.yaml --blur --save-video demo.mp4`. No dataset video is shown here.*
+
 > Every number below comes from a file in `results/` (Colab, Tesla T4, commits `f0c5433` and `b9c5a9a`); anything not measured says so. Status (2026-11-29): run 1 is complete; experiment 2 (a gentler fine-tune, [D-14](docs/decisions.md)) is prepared and waits for a GPU.
 
 ## Results
