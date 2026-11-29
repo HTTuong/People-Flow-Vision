@@ -23,7 +23,8 @@ Count people going in and out across a virtual line, without double counting som
 
 - On a made-up clip (one person cut from a sample image walking down across the middle line, `src/sample_clip.py`): `{"in": 1, "out": 0, "net": 1}`, crossing at frame 26 of 50, with YOLO26n on CPU. This is a smoke test, not a quality number.
 - The unit test without hysteresis: the same jitter that is one crossing with the band is 3 "in" and 2 "out" without it.
-- MOT17 test sequences against ground-truth crossings: in `results/counting_*`, added when the runs exist. Not measured yet.
+- MOT17 test sequences against ground-truth crossings (Colab T4, `results/counting_{baseline,finetuned}_yolo26n_gpu/counting.json`): labelled tracks give 8 in / 7 out on MOT17-04 and 1 in / 10 out on MOT17-09, 26 crossings. The baseline counts 8/5 and 1/8 (|error| 4 of 26), the run-1 fine-tune 7/5 and 1/8 (5 of 26). Every miss is a crossing not counted, never an extra one: lost tracks in the crowd, not double counts.
+- Overhead test videos (`results/counting_overhead_*`): only 13 labelled crossings, 12 of them in one video, and no model counted more than 2. Too few crossings to judge; the line in the middle of the room is not where people cross.
 
 ## What surprised me / what went wrong
 

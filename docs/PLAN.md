@@ -74,3 +74,6 @@ No web service, no web UI, no lidar, no large models, no synthetic rendering.
 ## Changes to this plan
 
 - 2026-11-28: first version.
+- 2026-11-28: step 6, own top-down data: recording and labelling own clips was replaced by a public overhead fisheye dataset with person boxes and track ids (WEPDTOF, non-commercial), because labelled data from many rooms was available now and own clips would have been one room, a few hundred frames, labelled by me (D-12). The Label Studio tools and guide stay for site data.
+- 2026-11-29: run 1 fine-tune overfitted and is worse than the baseline; experiment 2 added (D-14). Colab's free GPU limit was reached, so experiment 2 waits for a GPU; the README reports run 1.
+
