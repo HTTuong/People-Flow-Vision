@@ -1,10 +1,14 @@
-# The quality gate: the fine-tuned model must not get worse than this on the held-out MOT17
-# test sequences. Read by src/quality_gate.py; run by .github/workflows/quality_gate.yml.
-# Thresholds come from a real run plus a small margin (docs/decisions.md D-11). They stay null
-# until that run exists: a null threshold fails the gate, it never passes it by default.
-run: results/finetuned_yolo26n          # the evaluation run whose metrics.json is checked
-min_map50: null                          # from the real run, minus a margin
-max_count_mae: null                      # from the real run, plus a margin
-# Where CI gets the fine-tuned weights (a GitHub release asset; weights are not in git).
-weights_url: null
-source: null                             # which results file the numbers above came from
+# The quality gate: the model in use must not get worse than this on the held-out MOT17 test
+# sequences. Read by src/quality_gate.py; run nightly by .github/workflows/quality_gate.yml.
+# Thresholds come from a real run plus a small margin (docs/decisions.md D-11); a null threshold
+# fails the gate, it never passes it by default.
+#
+# The model in use is the COCO baseline: the first fine-tune scored lower on the test sequences
+# (mAP50 0.519 against 0.683, journal 04), so it is not the one to protect. When a fine-tune beats
+# the baseline, its weights go to a GitHub release and the three lines below change with them.
+run: results/gate_yolo26n                # where the nightly evaluation writes its metrics.json
+min_map50: 0.66                          # 0.683 on a T4 GPU, minus 0.02 for CPU and library noise
+max_count_mae: 20.0                      # 19.01 on a T4 GPU, plus 1 person per frame
+weights_url: https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26n.pt
+weights_sha256: 9b09cc8bf347f0fc8a5f7657480587f25db09b34bf33b0652110fb03a8ad4fef
+source: results/baseline_yolo26n_gpu/metrics.json   # the run the thresholds came from

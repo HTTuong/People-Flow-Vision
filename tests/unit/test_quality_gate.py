@@ -47,8 +47,10 @@ def test_the_exit_code_says_pass_or_fail(tmp_path: Path) -> None:
     assert main(["--config", str(config)]) == 1
 
 
-def test_the_committed_gate_config_fails_until_real_thresholds_are_set(tmp_path: Path) -> None:
+def test_the_committed_gate_passes_its_source_run_and_catches_the_worse_fine_tune() -> None:
+    """The thresholds pass the run they came from and fail run 1's fine-tune (journal 04)."""
     gates = yaml.safe_load(Path("config/quality_gates.yaml").read_text())
-    if gates["min_map50"] is not None:
-        pytest.skip("thresholds are set")
-    assert check(METRICS, gates)
+    source = json.loads(Path(gates["source"]).read_text())
+    worse = json.loads(Path("results/finetuned_yolo26n_gpu/metrics.json").read_text())
+    assert check(source, gates) == []
+    assert any("mAP50" in problem for problem in check(worse, gates))
